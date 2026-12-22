@@ -29,6 +29,15 @@ def load_data(path):
         df[column] = pd.to_numeric(df[column], errors="coerce")
         if df[column].isna().any() or not df[column].between(0, 100).all():
             raise ValueError(f"{column} must contain values from 0 to 100.")
+
+    df["study_hours_daily"] = pd.to_numeric(df["study_hours_daily"], errors="coerce")
+    if df["study_hours_daily"].isna().any() or not df["study_hours_daily"].between(0, 24).all():
+        raise ValueError("study_hours_daily must contain values from 0 to 24.")
+
+    years = pd.to_numeric(df["year"], errors="coerce")
+    if years.isna().any() or not years.between(1, 6).all() or not (years % 1 == 0).all():
+        raise ValueError("Year must be a whole number from 1 to 6.")
+    df["year"] = years.astype(int)
     return df
 
 
