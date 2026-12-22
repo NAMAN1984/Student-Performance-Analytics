@@ -57,6 +57,24 @@ class StudentAnalysisTests(unittest.TestCase):
         self.assertEqual(summary.loc["CSE", "pass_rate"], 50.0)
         self.assertEqual(summary.loc["ECE", "pass_rate"], 100.0)
 
+    def test_rejects_missing_required_values(self):
+        invalid = self.frame.copy()
+        invalid.loc[0, "department"] = None
+        with self.assertRaisesRegex(ValueError, "missing"):
+            load_and_validate_data(self.write_csv(invalid))
+
+    def test_rejects_invalid_year(self):
+        invalid = self.frame.copy()
+        invalid.loc[0, "year"] = 7
+        with self.assertRaisesRegex(ValueError, "Year"):
+            load_and_validate_data(self.write_csv(invalid))
+
+    def test_rejects_study_hours_above_one_day(self):
+        invalid = self.frame.copy()
+        invalid.loc[0, "study_hours_daily"] = 25
+        with self.assertRaisesRegex(ValueError, "study_hours_daily"):
+            load_and_validate_data(self.write_csv(invalid))
+
 
 if __name__ == "__main__":
     unittest.main()
